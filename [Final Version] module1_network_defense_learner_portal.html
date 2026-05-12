@@ -1,0 +1,1204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Module 1: Understanding Defense — Network Defense</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: Arial, Helvetica, sans-serif; background: #f0f2f7; color: #111; font-size: 16px; line-height: 1.75; }
+
+/* HEADER */
+.hdr { background: #0a2455; color: #fff; padding: 0; position: sticky; top: 0; z-index: 200; box-shadow: 0 2px 10px rgba(0,0,0,0.35); }
+.hdr-top { display: flex; align-items: center; justify-content: space-between; padding: 10px 28px; border-bottom: 1px solid rgba(255,255,255,0.12); }
+.brand-main { font-size: 13px; font-weight: bold; letter-spacing: 0.04em; text-transform: uppercase; }
+.brand-sub { font-size: 11px; color: rgba(255,255,255,0.6); margin-top: 1px; }
+.course-info { text-align: right; }
+.course-title { font-size: 14px; font-weight: bold; }
+.course-sub { font-size: 11px; color: rgba(255,255,255,0.6); }
+.prog-row { padding: 6px 28px; background: #081d44; display: flex; align-items: center; gap: 12px; }
+.prog-label { font-size: 11px; color: rgba(255,255,255,0.6); white-space: nowrap; }
+.prog-bar { flex: 1; max-width: 260px; height: 5px; background: rgba(255,255,255,0.15); border-radius: 99px; overflow: hidden; }
+.prog-fill { height: 100%; background: #06d6a0; border-radius: 99px; transition: width 0.5s; }
+.prog-pct { font-size: 11px; color: #06d6a0; font-weight: bold; min-width: 30px; }
+.hdr-names { margin-left: auto; font-size: 11.5px; color: rgba(255,255,255,0.65); }
+.hdr-names span { color: rgba(255,255,255,0.9); font-weight: bold; }
+
+/* TABS */
+.tab-nav { background: #fff; border-bottom: 2px solid #dde3ee; display: flex; overflow-x: auto; padding: 0 20px; position: sticky; top: 80px; z-index: 190; scrollbar-width: none; }
+.tab-nav::-webkit-scrollbar { display: none; }
+.tab-btn { font-family: Arial, Helvetica, sans-serif; font-size: 12.5px; font-weight: bold; padding: 12px 14px; border: none; background: transparent; color: #555; cursor: pointer; border-bottom: 3px solid transparent; margin-bottom: -2px; white-space: nowrap; display: flex; align-items: center; gap: 6px; }
+.tab-btn:hover { color: #0a2455; }
+.tab-btn.active { color: #0a2455; border-bottom-color: #1565c0; }
+.tab-btn.done .tnum { background: #06d6a0; color: #fff; }
+.tab-btn.active .tnum { background: #1565c0; color: #fff; }
+.tnum { width: 18px; height: 18px; border-radius: 50%; background: #e4e8f0; color: #555; font-size: 10px; font-weight: bold; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+
+/* PAGES */
+.page { display: none; max-width: 1080px; margin: 0 auto; padding: 26px 22px 60px; }
+.page.active { display: block; }
+
+/* HERO */
+.hero { background: linear-gradient(120deg,#0a2455,#1565c0); color:#fff; border-radius:10px; padding:28px 32px; margin-bottom:20px; position:relative; overflow:hidden; }
+.hero::after { content:''; position:absolute; right:-30px; top:-30px; width:160px; height:160px; border-radius:50%; background:rgba(255,255,255,0.04); }
+.mod-tag { display:inline-block; background:rgba(6,214,160,0.2); color:#06d6a0; border:1px solid rgba(6,214,160,0.4); border-radius:4px; font-size:11px; font-weight:bold; letter-spacing:.08em; text-transform:uppercase; padding:3px 10px; margin-bottom:10px; }
+.hero h1 { font-size:26px; font-weight:bold; margin-bottom:8px; }
+.hero p { font-size:14.5px; color:rgba(255,255,255,.88); max-width:680px; }
+.story-box { margin-top:16px; background:rgba(255,255,255,.09); border-left:4px solid #06d6a0; border-radius:0 6px 6px 0; padding:13px 16px; font-size:14px; color:rgba(255,255,255,.92); line-height:1.7; }
+.story-box strong { color:#06d6a0; }
+
+/* LAYOUT */
+.two-col { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:16px; }
+.three-col { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin-bottom:16px; }
+.two-col-60 { display:grid; grid-template-columns:60% 1fr; gap:16px; margin-bottom:16px; }
+
+/* CARDS */
+.card { background:#fff; border:1px solid #dde3ee; border-radius:8px; padding:18px 20px; margin-bottom:16px; }
+.card-blue { border-left:5px solid #1565c0; }
+.card-teal { border-left:5px solid #007b7f; }
+.card-green { border-left:5px solid #2e7d32; }
+.card-orange { border-left:5px solid #e05a1e; }
+.card-purple { border-left:5px solid #6a1b9a; }
+.card h3 { font-size:16px; color:#0a2455; margin-bottom:8px; font-weight:bold; }
+.card p { font-size:14.5px; color:#111; margin-bottom:7px; }
+.card ul, .card ol { padding-left:18px; }
+.card li { font-size:14.5px; color:#111; margin-bottom:4px; }
+
+/* SECTION LABELS */
+.sec-label { font-size:11px; font-weight:bold; letter-spacing:.1em; color:#1565c0; text-transform:uppercase; margin-bottom:3px; }
+.sec-title { font-size:22px; font-weight:bold; color:#0a2455; margin-bottom:7px; }
+.sec-intro { font-size:15px; color:#111; margin-bottom:20px; max-width:820px; }
+
+/* ANALOGY */
+.analogy { background:#f0fdf8; border:1px solid #b2dfdb; border-radius:8px; padding:16px 18px; margin-bottom:16px; }
+.anl-head { font-size:12px; font-weight:bold; color:#00695c; text-transform:uppercase; letter-spacing:.07em; margin-bottom:7px; }
+.analogy p { font-size:14.5px; color:#111; line-height:1.7; margin-bottom:5px; }
+
+/* CONCEPT MINI-CARD */
+.mini-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:10px; margin:10px 0 16px; }
+.mini-card { background:#eff4ff; border:1px solid #c5d5f5; border-radius:7px; padding:12px 14px; }
+.mini-card .mc-title { font-size:13px; font-weight:bold; color:#0a2455; margin-bottom:4px; }
+.mini-card .mc-body { font-size:13px; color:#111; line-height:1.55; }
+
+/* LIFECYCLE STRIP */
+.lifecycle { display:flex; gap:0; margin:12px 0 20px; overflow-x:auto; }
+.lc-step { flex:1; min-width:110px; text-align:center; padding:14px 8px; position:relative; }
+.lc-step::after { content:'›'; position:absolute; right:-8px; top:50%; transform:translateY(-50%); font-size:20px; color:#1565c0; font-weight:bold; z-index:1; }
+.lc-step:last-child::after { display:none; }
+.lc-icon { font-size:26px; margin-bottom:6px; }
+.lc-label { font-size:12px; font-weight:bold; color:#0a2455; margin-bottom:4px; }
+.lc-desc { font-size:11.5px; color:#333; line-height:1.45; }
+.lc-step.s1 { background:#e3f2fd; border-radius:8px 0 0 8px; }
+.lc-step.s2 { background:#e0f7fa; }
+.lc-step.s3 { background:#e8f5e9; }
+.lc-step.s4 { background:#fff8e1; }
+.lc-step.s5 { background:#fce4ec; border-radius:0 8px 8px 0; }
+
+/* ONION DIAGRAM */
+.onion-wrap { display:flex; gap:20px; align-items:flex-start; margin:10px 0 18px; }
+.onion-svg-box { flex-shrink:0; }
+.onion-legend { flex:1; }
+.onion-legend .ol-item { display:flex; align-items:flex-start; gap:10px; margin-bottom:10px; }
+.ol-dot { width:14px; height:14px; border-radius:50%; flex-shrink:0; margin-top:4px; }
+.ol-text strong { font-size:13.5px; color:#0a2455; display:block; margin-bottom:2px; }
+.ol-text span { font-size:13px; color:#333; line-height:1.5; }
+
+/* STRATEGY CARDS */
+.strat-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:10px; margin:10px 0 18px; }
+.strat-card { background:#fff; border:1px solid #dde3ee; border-radius:8px; padding:14px 16px; border-top:4px solid; }
+.strat-card h4 { font-size:14px; font-weight:bold; color:#0a2455; margin-bottom:6px; }
+.strat-card p { font-size:13px; color:#111; line-height:1.6; }
+
+/* ACTIVITY BOX */
+.activity-box { background:#f0f4ff; border:1px solid #b0c4f0; border-radius:8px; padding:18px 20px; margin-bottom:16px; }
+.act-tag { display:inline-block; background:#1565c0; color:#fff; font-size:10.5px; font-weight:bold; letter-spacing:.07em; text-transform:uppercase; padding:3px 9px; border-radius:4px; margin-bottom:9px; }
+.activity-box h3 { font-size:16px; color:#0a2455; margin-bottom:7px; font-weight:bold; }
+.activity-box p { font-size:14.5px; color:#111; margin-bottom:9px; }
+.activity-box textarea { width:100%; border:1.5px solid #b0c4f0; border-radius:6px; padding:9px 11px; font-family:Arial,Helvetica,sans-serif; font-size:14px; color:#111; background:#fff; resize:vertical; min-height:90px; line-height:1.6; }
+.activity-box textarea:focus { outline:none; border-color:#1565c0; }
+.activity-box textarea::placeholder { color:#888; }
+
+/* SCENARIO */
+.scenario-box { background:#fff8f3; border:1px solid #f0b98a; border-radius:8px; padding:18px 20px; margin-bottom:16px; }
+.scen-tag { display:inline-block; background:#e05a1e; color:#fff; font-size:10.5px; font-weight:bold; letter-spacing:.07em; text-transform:uppercase; padding:3px 9px; border-radius:4px; margin-bottom:9px; }
+.scenario-box h3 { font-size:16px; color:#7c2d12; margin-bottom:7px; font-weight:bold; }
+.scen-story { font-size:14.5px; color:#111; margin-bottom:11px; line-height:1.75; }
+.scen-qs { list-style:none; padding:0; margin-bottom:11px; }
+.scen-qs li { font-size:14px; color:#111; padding:4px 0 4px 20px; position:relative; }
+.scen-qs li::before { content:'?'; position:absolute; left:0; color:#e05a1e; font-weight:bold; }
+.reveal-btn { background:transparent; border:2px solid #e05a1e; color:#e05a1e; padding:6px 16px; border-radius:6px; font-family:Arial,Helvetica,sans-serif; font-size:13px; font-weight:bold; cursor:pointer; transition:all .18s; }
+.reveal-btn:hover { background:#e05a1e; color:#fff; }
+.reveal-ans { display:none; margin-top:12px; background:#fff; border-radius:6px; padding:13px 15px; border:1px solid #f0b98a; font-size:14px; color:#111; line-height:1.7; }
+.reveal-ans.show { display:block; }
+.reveal-ans strong { color:#0a2455; display:block; margin-top:8px; margin-bottom:3px; }
+.reveal-ans strong:first-child { margin-top:0; }
+
+/* QUIZ */
+.quiz-card { background:#fff; border:1px solid #dde3ee; border-radius:8px; padding:16px 18px; margin-bottom:11px; }
+.quiz-q { font-size:15px; font-weight:bold; color:#0a2455; margin-bottom:12px; display:flex; gap:9px; align-items:flex-start; }
+.qn { width:24px; height:24px; border-radius:50%; background:#1565c0; color:#fff; font-size:12px; font-weight:bold; display:flex; align-items:center; justify-content:center; flex-shrink:0; margin-top:1px; }
+.options { display:flex; flex-direction:column; gap:7px; }
+.option { display:flex; align-items:flex-start; gap:9px; background:#f5f7fc; border:1.5px solid #dde3ee; border-radius:6px; padding:9px 12px; cursor:pointer; font-size:14px; color:#111; transition:border-color .15s,background .15s; }
+.option:hover:not(.disabled) { border-color:#1565c0; background:#edf2fb; }
+.option.correct { background:#e8f5e9; border-color:#2e7d32; color:#1b5e20; }
+.option.wrong { background:#ffebee; border-color:#c62828; color:#7f0000; }
+.option.disabled { cursor:default; }
+.option input[type=radio] { margin-top:2px; flex-shrink:0; accent-color:#1565c0; }
+.qfb { display:none; margin-top:9px; padding:9px 13px; border-radius:6px; font-size:13.5px; color:#111; line-height:1.65; }
+.qfb.show { display:block; }
+.qfb.good { background:#e8f5e9; border:1px solid #a5d6a7; color:#1b5e20; }
+.qfb.bad { background:#ffebee; border:1px solid #ef9a9a; color:#7f0000; }
+.submit-btn { background:#0a2455; color:#fff; border:none; padding:10px 24px; border-radius:6px; font-family:Arial,Helvetica,sans-serif; font-size:14px; font-weight:bold; cursor:pointer; transition:background .18s; margin-top:5px; }
+.submit-btn:hover { background:#1565c0; }
+.submit-btn:disabled { background:#aaa; cursor:default; }
+
+/* BUTTONS */
+.btn-row { display:flex; justify-content:space-between; align-items:center; margin-top:26px; padding-top:18px; border-top:1px solid #dde3ee; }
+.btn { display:inline-flex; align-items:center; gap:6px; padding:10px 22px; border-radius:6px; font-family:Arial,Helvetica,sans-serif; font-size:14px; font-weight:bold; cursor:pointer; transition:all .18s; border:none; }
+.btn-primary { background:#0a2455; color:#fff; }
+.btn-primary:hover { background:#1565c0; }
+.btn-outline { background:transparent; color:#0a2455; border:2px solid #0a2455; }
+.btn-outline:hover { background:#0a2455; color:#fff; }
+.btn-success { background:#2e7d32; color:#fff; }
+.btn-success:hover { background:#388e3c; }
+
+/* DIVIDER */
+.divider { height:1px; background:#dde3ee; margin:20px 0; }
+
+/* SAVE BTN */
+.save-btn { background:#1565c0; color:#fff; border:none; padding:8px 18px; border-radius:6px; font-family:Arial,Helvetica,sans-serif; font-size:13px; font-weight:bold; cursor:pointer; margin-top:9px; transition:background .18s; }
+.save-btn:hover { background:#0a2455; }
+.save-btn:disabled { background:#2e7d32; cursor:default; }
+
+/* RESULTS */
+.score-block { background:#fff; border:1px solid #dde3ee; border-radius:10px; padding:28px; text-align:center; margin-bottom:20px; }
+.score-num { font-size:60px; font-weight:bold; color:#0a2455; line-height:1; }
+.score-sub { font-size:15px; color:#555; margin-top:7px; }
+.score-bar-wrap { background:#e4e8f0; border-radius:99px; height:11px; max-width:380px; margin:16px auto; overflow:hidden; }
+.score-bar-fill { height:100%; border-radius:99px; background:linear-gradient(90deg,#1565c0,#06d6a0); transition:width 1s ease; }
+.score-msg { font-size:15px; color:#111; margin-top:10px; }
+.sec-score-row { display:flex; align-items:center; justify-content:space-between; padding:11px 14px; border-bottom:1px solid #dde3ee; font-size:14.5px; }
+.sec-score-row:last-child { border-bottom:none; }
+.ssval { font-weight:bold; font-size:15px; }
+.ssval.full { color:#2e7d32; } .ssval.partial { color:#e05a1e; } .ssval.zero { color:#c62828; } .ssval.pend { color:#888; }
+
+/* CAPSTONE */
+.capstone-hero { background:linear-gradient(120deg,#0a2455,#1565c0); color:#fff; border-radius:10px; padding:26px 30px; margin-bottom:20px; }
+.capstone-hero h2 { font-size:20px; margin-bottom:7px; font-weight:bold; }
+.capstone-hero p { font-size:14.5px; color:rgba(255,255,255,.88); }
+.cap-task { background:#fff; border:1px solid #dde3ee; border-radius:8px; padding:18px 20px; margin-bottom:13px; }
+.cap-task h3 { font-size:15px; font-weight:bold; color:#0a2455; margin-bottom:7px; display:flex; align-items:center; gap:9px; }
+.tsk-n { width:26px; height:26px; border-radius:50%; background:#1565c0; color:#fff; font-size:12px; font-weight:bold; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+.cap-task p { font-size:14px; color:#111; margin-bottom:9px; }
+.cap-task textarea { width:100%; border:1.5px solid #dde3ee; border-radius:6px; padding:9px 11px; font-family:Arial,Helvetica,sans-serif; font-size:14px; color:#111; background:#fafbfd; resize:vertical; min-height:100px; line-height:1.65; }
+.cap-task textarea:focus { outline:none; border-color:#1565c0; }
+.exp-panel { display:none; margin-top:14px; border-radius:8px; overflow:hidden; border:1px solid #a5d6a7; }
+.exp-panel.show { display:block; }
+.exp-hdr { background:#2e7d32; color:#fff; padding:8px 14px; font-size:12.5px; font-weight:bold; letter-spacing:.04em; text-transform:uppercase; }
+.exp-body { background:#f1fdf3; padding:13px 15px; font-size:14px; color:#111; line-height:1.7; }
+.exp-body strong { color:#1b5e20; display:block; margin-bottom:2px; margin-top:8px; }
+.exp-body strong:first-child { margin-top:0; }
+.exp-body ul { padding-left:16px; margin-top:4px; }
+.exp-body li { margin-bottom:3px; font-size:13.5px; }
+
+/* CHECK ROW */
+.chk-row { display:flex; align-items:flex-start; gap:9px; margin-bottom:7px; }
+.chk-c { width:20px; height:20px; border-radius:50%; border:2px solid #dde3ee; flex-shrink:0; display:flex; align-items:center; justify-content:center; font-size:11px; margin-top:2px; }
+.chk-c.done { background:#2e7d32; border-color:#2e7d32; color:#fff; }
+.chk-row span { font-size:14.5px; color:#111; }
+
+/* KEY TERM */
+.kterm { display:inline-block; background:#0a2455; color:#fff; font-size:12px; font-weight:bold; padding:2px 8px; border-radius:4px; margin-right:4px; }
+
+/* LOG TYPE STRIP */
+.log-strip { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:10px; margin:10px 0 16px; }
+.log-card { background:#fff; border:1px solid #dde3ee; border-radius:7px; padding:13px 14px; border-top:4px solid; }
+.log-card h4 { font-size:13.5px; font-weight:bold; color:#0a2455; margin-bottom:5px; }
+.log-card p { font-size:13px; color:#111; line-height:1.55; }
+
+/* FOOTER */
+footer { background:#0a2455; color:rgba(255,255,255,.65); padding:14px 28px; font-size:12.5px; text-align:center; margin-top:40px; }
+footer strong { color:#fff; }
+
+/* HIGHLIGHT */
+.hl { background:#fff9c4; padding:1px 3px; border-radius:3px; }
+
+@media(max-width:700px){
+  .two-col,.two-col-60,.three-col { grid-template-columns:1fr; }
+  .hero h1 { font-size:20px; }
+  .lifecycle { flex-direction:column; }
+  .lc-step::after { display:none; }
+  .onion-wrap { flex-direction:column; }
+}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="hdr">
+  <div class="hdr-top">
+    <div>
+      <div class="brand-main">Per Scholas Greater Boston — Cybersecurity Program</div>
+      <div class="brand-sub">Network Defense · Cohort 2026-BOS-02</div>
+    </div>
+    <div class="course-info">
+      <div class="course-title">Module 1: Understanding Defense</div>
+      <div class="course-sub">Learner Portal</div>
+    </div>
+  </div>
+  <div class="prog-row">
+    <span class="prog-label">Module Progress</span>
+    <div class="prog-bar"><div class="prog-fill" id="progFill" style="width:0%"></div></div>
+    <span class="prog-pct" id="progPct">0%</span>
+    <span class="hdr-names"><span>Dr. Solomon Seifu (Lead Instructor)</span> &nbsp;|&nbsp; <span>Naly Rosario</span></span>
+  </div>
+</header>
+
+<!-- TABS -->
+<nav class="tab-nav">
+  <button class="tab-btn active" onclick="goTo(0)" id="tab0"><span class="tnum">1</span>Introduction</button>
+  <button class="tab-btn" onclick="goTo(1)" id="tab1"><span class="tnum">2</span>1.1 Defense-in-Depth</button>
+  <button class="tab-btn" onclick="goTo(2)" id="tab2"><span class="tnum">3</span>1.2 Cyber Ops Mgmt</button>
+  <button class="tab-btn" onclick="goTo(3)" id="tab3"><span class="tnum">4</span>1.3 Policies &amp; Standards</button>
+  <button class="tab-btn" onclick="goTo(4)" id="tab4"><span class="tnum">5</span>Capstone</button>
+  <button class="tab-btn" onclick="goTo(5)" id="tab5"><span class="tnum">6</span>Results</button>
+</nav>
+
+<!-- ══════════ PAGE 0: INTRODUCTION ══════════ -->
+<section class="page active" id="page0">
+  <div class="hero">
+    <div class="mod-tag">Module 1 · Network Defense</div>
+    <h1>Understanding Defense</h1>
+    <p>Before configuring a single firewall or writing a single policy, you need to understand what you are defending, why it matters, and how modern organizations build protection that actually holds.</p>
+    <div class="story-box">
+      <strong>Scenario:</strong> You are a new Security Analyst at Meridian Health Systems — a mid-sized healthcare organization with 600 employees, three hospitals, remote staff, and cloud-hosted patient records. On Day 1, your manager says: "We need a full security posture review. Where do we stand?" Where do you even start? This module gives you the framework.
+    </div>
+  </div>
+  <div class="two-col">
+    <div class="card card-blue">
+      <h3>What You Will Learn</h3>
+      <ul>
+        <li>What assets, vulnerabilities, and threats are — and how they connect</li>
+        <li>How to identify, classify, and manage assets through their full lifecycle</li>
+        <li>How Defense-in-Depth and the Security Onion/Artichoke models work</li>
+        <li>How configuration management, log files, and protocol analyzers support operations</li>
+        <li>What security policies, BYOD rules, and regulatory compliance require</li>
+      </ul>
+    </div>
+    <div class="card card-teal">
+      <h3>Module Sections</h3>
+      <div class="chk-row"><div class="chk-c done">✓</div><span><strong>1.1</strong> Defense-in-Depth — assets, vulnerabilities, threats, lifecycle, strategies</span></div>
+      <div class="chk-row"><div class="chk-c done">✓</div><span><strong>1.2</strong> Cybersecurity Operations Management — config, logs, protocol analysis</span></div>
+      <div class="chk-row"><div class="chk-c done">✓</div><span><strong>1.3</strong> Security Policies, Regulations &amp; Standards</span></div>
+      <div class="chk-row"><div class="chk-c done">✓</div><span><strong>Capstone</strong> — Apply all concepts to a comprehensive scenario</span></div>
+    </div>
+  </div>
+  <div class="btn-row"><div></div><button class="btn btn-primary" onclick="goTo(1)">Begin Module ›</button></div>
+</section>
+
+<!-- ══════════ PAGE 1: DEFENSE-IN-DEPTH ══════════ -->
+<section class="page" id="page1">
+  <div class="sec-label">Section 1.1</div>
+  <div class="sec-title">Defense-in-Depth</div>
+  <div class="sec-intro">The foundation of every security strategy starts with three questions: What do you have? Where is it exposed? What could attack it? Those questions map directly to Assets, Vulnerabilities, and Threats.</div>
+
+  <!-- Assets / Vulns / Threats -->
+  <div class="card card-blue">
+    <h3>Assets, Vulnerabilities, and Threats</h3>
+    <div class="mini-grid">
+      <div class="mini-card">
+        <div class="mc-title">🏛 Asset</div>
+        <div class="mc-body">Anything of value to the organization — hardware, software, data, people, or processes. If losing it would hurt the organization, it is an asset.</div>
+      </div>
+      <div class="mini-card">
+        <div class="mc-title">⚠ Vulnerability</div>
+        <div class="mc-body">A weakness or gap in an asset's protection. A vulnerability is not a threat — it is the opening a threat could exploit.</div>
+      </div>
+      <div class="mini-card">
+        <div class="mc-title">🎯 Threat</div>
+        <div class="mc-body">Any potential danger that could exploit a vulnerability to harm an asset. Could be a person, a malware strain, a natural disaster, or a misconfiguration.</div>
+      </div>
+    </div>
+    <div class="analogy">
+      <div class="anl-head">🏠 Analogy — Your Home</div>
+      <p><strong>Asset</strong> = your laptop sitting on the kitchen table. <strong>Vulnerability</strong> = you left the back door unlocked. <strong>Threat</strong> = a burglar who walks through that unlocked door and takes the laptop. The vulnerability made the threat possible. Both existed before anything happened.</p>
+    </div>
+  </div>
+
+  <!-- Identify Assets -->
+  <div class="card card-teal">
+    <h3>Identifying Assets — Knowing What You Have to Protect</h3>
+    <p>You cannot protect what you do not know you have. Asset identification is the deliberate process of discovering and cataloguing everything the organization owns or manages.</p>
+    <p>The process involves four steps:</p>
+    <ol style="padding-left:18px;">
+      <li style="margin-bottom:6px; font-size:14.5px;"><strong>Determine the asset category</strong> — hardware, software, data, personnel, or services</li>
+      <li style="margin-bottom:6px; font-size:14.5px;"><strong>Assign ownership</strong> — every asset must have an accountable owner responsible for its protection</li>
+      <li style="margin-bottom:6px; font-size:14.5px;"><strong>Establish classification criteria</strong> — how sensitive is it? What would happen if it were lost or exposed?</li>
+      <li style="font-size:14.5px;"><strong>Implement a labeling schema</strong> — tag it consistently so it can be tracked throughout its life</li>
+    </ol>
+  </div>
+
+  <!-- Asset Classification & Standardization -->
+  <div class="two-col">
+    <div class="card card-purple">
+      <h3>Asset Classification</h3>
+      <p>Classification ranks assets by their sensitivity and the potential impact of a breach:</p>
+      <ul>
+        <li><strong>Public</strong> — no harm if disclosed (marketing materials)</li>
+        <li><strong>Internal</strong> — limited to employees (internal memos)</li>
+        <li><strong>Confidential</strong> — sensitive business data (contracts, financials)</li>
+        <li><strong>Restricted</strong> — highest sensitivity (patient records, passwords, encryption keys)</li>
+      </ul>
+      <p style="margin-top:8px; font-size:13.5px; color:#555;">Classification drives every other security decision — who can access it, how it must be stored, and how it must be destroyed.</p>
+    </div>
+    <div class="card card-orange">
+      <h3>Asset Standardization</h3>
+      <p>Standardization means the organization uses consistent, approved hardware and software across the environment rather than a mix of different versions and configurations.</p>
+      <ul>
+        <li>Reduces the number of unique vulnerabilities to patch and monitor</li>
+        <li>Makes configuration management scalable — same rules apply to all</li>
+        <li>Simplifies incident response — you know exactly what every device should look like</li>
+      </ul>
+      <div class="analogy" style="margin-top:10px; margin-bottom:0;">
+        <div class="anl-head">🚗 Analogy</div>
+        <p>A car rental company that only buys one vehicle model can train all mechanics on that model and stock one set of parts. A company that buys 20 different models needs 20 different skill sets and 20 different parts inventories.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Asset Lifecycle -->
+  <div class="card">
+    <h3>Asset Lifecycle Stages</h3>
+    <p style="margin-bottom:14px;">Every asset has a life — and security responsibilities exist at every stage. No stage is optional.</p>
+    <div class="lifecycle">
+      <div class="lc-step s1">
+        <div class="lc-icon">🛒</div>
+        <div class="lc-label">Procurement</div>
+        <div class="lc-desc">Needs assessment, vendor selection, acquisition, and immediate inventory entry. Security begins before the device arrives.</div>
+      </div>
+      <div class="lc-step s2">
+        <div class="lc-icon">🔧</div>
+        <div class="lc-label">Deployment</div>
+        <div class="lc-desc">Inspection, testing, hardening, tagging, and placement into the network. The asset goes from a purchase order to a live endpoint.</div>
+      </div>
+      <div class="lc-step s3">
+        <div class="lc-icon">💻</div>
+        <div class="lc-label">Utilization</div>
+        <div class="lc-desc">Day-to-day use — monitored for performance, patched for vulnerabilities, audited for compliance.</div>
+      </div>
+      <div class="lc-step s4">
+        <div class="lc-icon">🩹</div>
+        <div class="lc-label">Maintenance</div>
+        <div class="lc-desc">Repairs, upgrades, and support to extend useful life. Poorly maintained assets become security liabilities.</div>
+      </div>
+      <div class="lc-step s5">
+        <div class="lc-icon">🗑</div>
+        <div class="lc-label">Disposal</div>
+        <div class="lc-desc">Secure data wiping or physical destruction before the asset leaves the organization. Disposal without wiping = a data breach.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Identify Vulnerabilities & Threats -->
+  <div class="two-col">
+    <div class="card card-blue">
+      <h3>Identifying Vulnerabilities</h3>
+      <p>A vulnerability is a weakness that can be exploited. Organizations identify them through:</p>
+      <ul>
+        <li><strong>Vulnerability scanning</strong> — automated tools that probe systems for known weaknesses</li>
+        <li><strong>Penetration testing</strong> — simulated attacks by authorized testers</li>
+        <li><strong>Code review</strong> — examining application source code for security flaws</li>
+        <li><strong>Configuration audits</strong> — checking that systems match secure baselines</li>
+        <li><strong>Threat intelligence feeds</strong> — external data on newly discovered CVEs and attack patterns</li>
+      </ul>
+    </div>
+    <div class="card card-orange">
+      <h3>Identifying Threats</h3>
+      <p>Threats are the actors or events that could exploit vulnerabilities. They fall into categories:</p>
+      <ul>
+        <li><strong>Human threats</strong> — external attackers, insider threats, social engineering</li>
+        <li><strong>Environmental threats</strong> — fire, flood, power outages, natural disasters</li>
+        <li><strong>Technical threats</strong> — malware, ransomware, zero-day exploits, DDoS attacks</li>
+        <li><strong>Operational threats</strong> — misconfigurations, unpatched systems, weak passwords</li>
+      </ul>
+      <p style="font-size:13.5px; color:#555; margin-top:8px;">Threat modeling helps prioritize which threats are most likely and most damaging for a specific organization.</p>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- Security Onion & Artichoke -->
+  <div class="sec-label" style="margin-top:4px;">Mental Models</div>
+  <h2 style="font-size:20px; color:#0a2455; font-weight:bold; margin-bottom:8px;">The Security Onion vs. The Security Artichoke</h2>
+  <p style="font-size:14.5px; color:#111; margin-bottom:16px;">Two powerful diagrams that show how Defense-in-Depth is structured — and how the modern threat landscape has changed the challenge.</p>
+
+  <div class="two-col">
+    <div class="card card-blue">
+      <h3>🧅 The Security Onion — Classic Model</h3>
+      <p>The onion represents the traditional, perimeter-focused model. Each layer wraps around the one inside it:</p>
+      <div class="mini-grid" style="grid-template-columns:1fr;">
+        <div class="mini-card"><div class="mc-title">Outermost: Firewall</div><div class="mc-body">The first line of defense — controls what enters and exits the network</div></div>
+        <div class="mini-card"><div class="mc-title">IDS / IPS</div><div class="mc-body">Monitors and responds to suspicious patterns inside the perimeter</div></div>
+        <div class="mini-card"><div class="mc-title">Authentication Controls</div><div class="mc-body">Verifies identity before granting access to systems</div></div>
+        <div class="mini-card" style="background:#eff4ff;"><div class="mc-title">Center: The Assets</div><div class="mc-body">Protected only after working through every surrounding layer</div></div>
+      </div>
+      <p style="font-size:13px; color:#555; margin-top:8px;">⚠ Do not confuse this with the Security Onion <em>software platform</em> — a separate network monitoring toolset. Same name, different things.</p>
+    </div>
+    <div class="card card-orange">
+      <h3>🌿 The Security Artichoke — Modern Reality</h3>
+      <p>The artichoke reflects how networks actually look today — no clean perimeter, leaves exposed from every direction.</p>
+      <ul>
+        <li>Remote workers connect from outside the traditional boundary</li>
+        <li>Cloud services exist entirely outside the firewall</li>
+        <li>IoT devices connect from unexpected locations</li>
+        <li>Each "leaf" (user, device, service) has its own exposure</li>
+      </ul>
+      <div class="analogy" style="margin-top:10px; margin-bottom:0;">
+        <div class="anl-head">💡 Key Insight</div>
+        <p>The artichoke shows that in modern networks, <strong>every layer is also an entry point</strong>. You cannot just protect the outside — you must protect every leaf individually. This is why Zero Trust principles emerged: never trust, always verify.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Defense-in-Depth Strategies -->
+  <div class="card card-green">
+    <h3>The Five Defense-in-Depth Strategies</h3>
+    <p style="margin-bottom:12px;">These are the operational principles that make multi-layer defense actually work:</p>
+    <div class="strat-grid">
+      <div class="strat-card" style="border-top-color:#1565c0;">
+        <h4>1. Layering</h4>
+        <p>Use multiple overlapping controls. If one fails, others remain. No single control is expected to do everything.</p>
+      </div>
+      <div class="strat-card" style="border-top-color:#007b7f;">
+        <h4>2. Limiting</h4>
+        <p>Restrict access to only what is needed — least privilege. The less an attacker can reach, the less damage they can do.</p>
+      </div>
+      <div class="strat-card" style="border-top-color:#2e7d32;">
+        <h4>3. Diversity</h4>
+        <p>Use different vendors, technologies, and approaches across layers. A flaw in one product should not compromise every layer.</p>
+      </div>
+      <div class="strat-card" style="border-top-color:#e05a1e;">
+        <h4>4. Obscurity</h4>
+        <p>Do not reveal unnecessary information about your systems. Attackers who do not know your structure have to work harder.</p>
+      </div>
+      <div class="strat-card" style="border-top-color:#6a1b9a;">
+        <h4>5. Simplicity</h4>
+        <p>Overly complex configurations create gaps and errors. Simple, well-documented defenses are easier to maintain and audit.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- ACTIVITY -->
+  <div class="activity-box">
+    <div class="act-tag">🧪 Guided Activity — Asset Identification</div>
+    <h3>Meridian Health Systems: Day 1 Audit</h3>
+    <p>You are the new security analyst at Meridian Health Systems. Your manager hands you a list of items found during a walk-through:</p>
+    <ul style="font-size:14.5px; color:#111; padding-left:18px; margin-bottom:12px;">
+      <li>200 HP laptops used by clinical staff</li>
+      <li>A patient records database hosted on AWS</li>
+      <li>A 10-year-old MRI machine that connects to the hospital Wi-Fi</li>
+      <li>The payroll spreadsheet on the CFO's laptop (not backed up)</li>
+      <li>3 personal iPhones used by nurses to access the patient scheduling app</li>
+      <li>A shared network printer in the HR department</li>
+    </ul>
+    <p><strong>For each item: (1) Is it an asset? (2) What classification level? (3) What is one vulnerability? (4) What is one threat?</strong></p>
+    <textarea placeholder="HP laptops — Asset: Yes | Classification: Confidential | Vulnerability: Unpatched OS | Threat: Ransomware via phishing email&#10;Patient records database — ..."></textarea>
+    <br><button class="save-btn" onclick="this.disabled=true;this.textContent='✓ Saved';this.style.background='#2e7d32';">Save My Answer</button>
+  </div>
+
+  <!-- SCENARIO -->
+  <div class="scenario-box">
+    <div class="scen-tag">⚠ Real-World Scenario</div>
+    <h3>The Untracked IoT Device</h3>
+    <p class="scen-story">A regional hospital replaced its HVAC system with a "smart" internet-connected version. The vendor configured it and connected it to the hospital's main network for remote monitoring. No one from IT was involved. The device was never added to the asset inventory, never classified, never hardened. Two years later, attackers found the HVAC controller through an internet scan, used default credentials to access it, and pivoted through the internal network to the patient records server — a system they never could have reached from the outside.</p>
+    <ul class="scen-qs">
+      <li>Which asset lifecycle stage failed — and why?</li>
+      <li>Which Defense-in-Depth strategy would have most directly prevented the lateral movement?</li>
+      <li>The HVAC device had no patient data. Why was it still a critical security risk?</li>
+    </ul>
+    <button class="reveal-btn" onclick="revealAns('r1',this)">Show Answer</button>
+    <div class="reveal-ans" id="r1">
+      <strong>Lifecycle stage that failed:</strong> Deployment — the device went live without IT involvement, was never added to inventory, was never hardened (default credentials left in place), and was never tagged or classified.
+      <strong>Defense-in-Depth strategy:</strong> Limiting (network segmentation) — the HVAC device should have been placed on an isolated network segment with no access to clinical systems. Even if compromised, it could not have pivoted to patient data.
+      <strong>Why it was critical without patient data:</strong> Assets do not need to contain sensitive data to be a security risk — they need only to have network access that reaches assets that do. The HVAC controller was a stepping stone. Every networked device is a potential entry point into the broader environment.
+    </div>
+  </div>
+
+  <!-- QUIZ -->
+  <div class="divider"></div>
+  <div class="sec-label">Knowledge Check — Section 1.1</div>
+
+  <div class="quiz-card">
+    <div class="quiz-q"><span class="qn">1</span>A nurse's personal iPhone is used to access the hospital's patient scheduling app. Which Defense-in-Depth strategy most directly addresses the risk this creates?</div>
+    <div class="options">
+      <label class="option"><input type="radio" name="q1" value="a"> Diversity — use a different scheduling app vendor</label>
+      <label class="option"><input type="radio" name="q1" value="b"> Limiting — enforce a BYOD policy that controls which personal devices can access hospital systems and under what conditions</label>
+      <label class="option"><input type="radio" name="q1" value="c"> Obscurity — do not tell nurses the app exists</label>
+      <label class="option"><input type="radio" name="q1" value="d"> Simplicity — replace the app with a paper-based scheduling system</label>
+    </div>
+    <div class="qfb" id="fb1"></div>
+  </div>
+  <div class="quiz-card">
+    <div class="quiz-q"><span class="qn">2</span>An old server is being removed from the data center. Before disposal, IT simply unplugs it and sends it to a recycling center without wiping the drives. Which asset lifecycle stage has failed — and what is the likely consequence?</div>
+    <div class="options">
+      <label class="option"><input type="radio" name="q2" value="a"> Utilization — the server was not patched while in use</label>
+      <label class="option"><input type="radio" name="q2" value="b"> Procurement — the wrong server was purchased</label>
+      <label class="option"><input type="radio" name="q2" value="c"> Disposal — data on the drives remains recoverable, creating a data breach risk</label>
+      <label class="option"><input type="radio" name="q2" value="d"> Deployment — the server was never properly configured</label>
+    </div>
+    <div class="qfb" id="fb2"></div>
+  </div>
+  <div class="quiz-card">
+    <div class="quiz-q"><span class="qn">3</span>A company's security team uses three different vendors for its firewalls, IDS systems, and endpoint protection, rather than buying everything from one vendor. Which Defense-in-Depth strategy does this reflect?</div>
+    <div class="options">
+      <label class="option"><input type="radio" name="q3" value="a"> Simplicity</label>
+      <label class="option"><input type="radio" name="q3" value="b"> Obscurity</label>
+      <label class="option"><input type="radio" name="q3" value="c"> Diversity</label>
+      <label class="option"><input type="radio" name="q3" value="d"> Limiting</label>
+    </div>
+    <div class="qfb" id="fb3"></div>
+  </div>
+  <div class="quiz-card">
+    <div class="quiz-q"><span class="qn">4</span>Which model — the Security Onion or Security Artichoke — better represents a company where 40% of employees work remotely, applications are hosted in Azure, and staff use personal devices? Why?</div>
+    <div class="options">
+      <label class="option"><input type="radio" name="q4" value="a"> Security Onion — because there is still a central firewall protecting everything</label>
+      <label class="option"><input type="radio" name="q4" value="b"> Security Artichoke — because there is no clean perimeter; every user, device, and cloud service is a separate exposed leaf that must be protected individually</label>
+      <label class="option"><input type="radio" name="q4" value="c"> Neither — these models only apply to government networks</label>
+      <label class="option"><input type="radio" name="q4" value="d"> Security Onion — because layers still exist even in remote environments</label>
+    </div>
+    <div class="qfb" id="fb4"></div>
+  </div>
+  <button class="submit-btn" id="sq1" onclick="checkQuiz('S1',['b','c','c','b'],['q1','q2','q3','q4'],['fb1','fb2','fb3','fb4'],this)">Submit Quiz</button>
+
+  <div class="btn-row">
+    <button class="btn btn-outline" onclick="goTo(0)">‹ Back</button>
+    <button class="btn btn-primary" onclick="goTo(2)">Next: Cyber Ops Management ›</button>
+  </div>
+</section>
+
+<!-- ══════════ PAGE 2: CYBER OPS MANAGEMENT ══════════ -->
+<section class="page" id="page2">
+  <div class="sec-label">Section 1.2</div>
+  <div class="sec-title">Cybersecurity Operations Management</div>
+  <div class="sec-intro">Defense-in-Depth tells you what to build. Operations management is about how you run and monitor those defenses every day — tracking every configuration change, analyzing every log, and capturing every suspicious packet.</div>
+
+  <!-- Configuration Management -->
+  <div class="card card-blue">
+    <h3>Configuration Management</h3>
+    <p>Configuration management is the practice of tracking, controlling, and auditing every change made to a system's established secure baseline. It ensures that systems remain in the known, approved state they were deployed in — and that any deviation is detected immediately.</p>
+    <div class="two-col" style="margin:10px 0 0;">
+      <div>
+        <p><strong>What it documents:</strong></p>
+        <ul>
+          <li>Network diagrams and topology maps</li>
+          <li>Cabling and physical infrastructure records</li>
+          <li>Application configuration standards</li>
+          <li>Device naming conventions</li>
+          <li>IP address schemas and VLAN assignments</li>
+        </ul>
+      </div>
+      <div class="analogy" style="margin-bottom:0;">
+        <div class="anl-head">🏗 Why It Matters</div>
+        <p>Imagine you have 500 servers and someone manually changes the SSH configuration on one of them. Without configuration management, you may never know. A configuration management system detects the drift immediately — and can automatically restore the approved baseline.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Log Files -->
+  <div class="card card-teal">
+    <h3>Log Files — The Organization's Security Memory</h3>
+    <p>Log files record everything that happens across a network — logins, file accesses, configuration changes, errors, and alerts. They are the primary evidence source for detecting threats, investigating incidents, and demonstrating compliance.</p>
+    <p><strong>The Log Management Lifecycle:</strong></p>
+    <div class="mini-grid" style="grid-template-columns:repeat(5,1fr);">
+      <div class="mini-card"><div class="mc-title">Generate</div><div class="mc-body">Systems and applications produce log entries in real time</div></div>
+      <div class="mini-card"><div class="mc-title">Transmit</div><div class="mc-body">Logs are forwarded to a centralized log server or SIEM</div></div>
+      <div class="mini-card"><div class="mc-title">Store</div><div class="mc-body">Retained securely for a defined period per policy or regulation</div></div>
+      <div class="mini-card"><div class="mc-title">Analyze</div><div class="mc-body">Reviewed by analysts or SIEM rules to surface anomalies</div></div>
+      <div class="mini-card"><div class="mc-title">Dispose</div><div class="mc-body">Securely deleted after the retention period ends</div></div>
+    </div>
+  </div>
+
+  <!-- OS Logs & App Logs -->
+  <div class="two-col">
+    <div class="card card-purple">
+      <h3>Operating System Logs</h3>
+      <p>OS logs record system-level events — the operating system's record of everything that happened on the machine:</p>
+      <div class="log-strip" style="grid-template-columns:1fr;">
+        <div class="log-card" style="border-top-color:#6a1b9a;">
+          <h4>Security Logs</h4>
+          <p>Login successes and failures, privilege escalations, account changes, object access</p>
+        </div>
+        <div class="log-card" style="border-top-color:#1565c0;">
+          <h4>System Logs</h4>
+          <p>Driver failures, service starts and stops, hardware errors, boot events</p>
+        </div>
+        <div class="log-card" style="border-top-color:#007b7f;">
+          <h4>Application Logs</h4>
+          <p>Errors and warnings generated by installed applications on the OS</p>
+        </div>
+      </div>
+    </div>
+    <div class="card card-orange">
+      <h3>Application Security Logs</h3>
+      <p>Application security logs are generated by security-specific software running on the network:</p>
+      <div class="log-strip" style="grid-template-columns:1fr;">
+        <div class="log-card" style="border-top-color:#e05a1e;">
+          <h4>Firewall Logs</h4>
+          <p>Allowed and denied traffic, rule matches, port scan attempts</p>
+        </div>
+        <div class="log-card" style="border-top-color:#c62828;">
+          <h4>IDS / IPS Logs</h4>
+          <p>Signature matches, anomaly alerts, blocked intrusion attempts</p>
+        </div>
+        <div class="log-card" style="border-top-color:#f9a825;">
+          <h4>Antivirus / EDR Logs</h4>
+          <p>Malware detections, quarantine actions, scan results</p>
+        </div>
+        <div class="log-card" style="border-top-color:#2e7d32;">
+          <h4>Proxy / Web Filter Logs</h4>
+          <p>URLs accessed, categories blocked, data volumes transferred</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Protocol Analyzers -->
+  <div class="card card-green">
+    <h3>Protocol Analyzers (Packet Sniffers)</h3>
+    <p>A protocol analyzer — commonly called a packet sniffer — captures and inspects raw network traffic at the packet level. Where log files show you what systems <em>recorded</em>, a protocol analyzer shows you exactly what is <em>traveling across the wire</em>.</p>
+    <div class="two-col" style="margin-top:10px;">
+      <div>
+        <p><strong>What they reveal:</strong></p>
+        <ul>
+          <li>Exact bytes of every packet — headers, payloads, timing</li>
+          <li>Unencrypted credentials or data being sent in clear text</li>
+          <li>Unusual traffic patterns suggesting data exfiltration</li>
+          <li>Malformed packets indicating active exploitation attempts</li>
+          <li>Performance issues caused by retransmissions or latency</li>
+        </ul>
+      </div>
+      <div>
+        <p><strong>Common tools:</strong></p>
+        <div class="mini-grid" style="grid-template-columns:1fr 1fr; margin:0;">
+          <div class="mini-card"><div class="mc-title">Wireshark</div><div class="mc-body">GUI-based, industry standard for deep packet inspection</div></div>
+          <div class="mini-card"><div class="mc-title">tcpdump</div><div class="mc-body">Command-line tool, commonly used on Linux servers</div></div>
+          <div class="mini-card"><div class="mc-title">Zeek (Bro)</div><div class="mc-body">Network analysis framework for high-volume traffic</div></div>
+          <div class="mini-card"><div class="mc-title">NetworkMiner</div><div class="mc-body">Passive analysis — reconstructs sessions from captured traffic</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- ACTIVITY -->
+  <div class="activity-box">
+    <div class="act-tag">🧪 Activity — Log Analysis Scenario</div>
+    <h3>Something Is Wrong at Meridian Health</h3>
+    <p>Your SIEM alerts fire at 2:47 AM. You pull the following logs:</p>
+    <ul style="font-size:14px; color:#111; padding-left:18px; margin-bottom:12px; background:#fff; border-radius:6px; padding:12px 18px; border:1px solid #dde3ee; font-family:'Courier New',monospace;">
+      <li>02:47:03 — Security Log: 43 failed login attempts to <strong>payroll-server-01</strong> from IP 185.220.101.47</li>
+      <li>02:47:11 — Security Log: Successful login to payroll-server-01 as <em>svc_backup</em> from IP 185.220.101.47</li>
+      <li>02:47:14 — Firewall Log: Large outbound transfer (2.3 GB) from payroll-server-01 to 185.220.101.47</li>
+      <li>02:47:22 — IDS Alert: Data exfiltration pattern detected — payroll-server-01</li>
+    </ul>
+    <p><strong>Questions: (1) What type of log identified the attack first? (2) What happened in this sequence? (3) What configuration management gap likely enabled this? (4) What is your immediate response — in order?</strong></p>
+    <textarea placeholder="Q1: The Security Log identified failed logins first, suggesting a brute-force attempt...&#10;Q2: ...&#10;Q3: ...&#10;Q4: Step 1: ..."></textarea>
+    <br><button class="save-btn" onclick="this.disabled=true;this.textContent='✓ Saved';this.style.background='#2e7d32';">Save My Answer</button>
+  </div>
+
+  <!-- SCENARIO -->
+  <div class="scenario-box">
+    <div class="scen-tag">⚠ Real-World Scenario</div>
+    <h3>Six Months of Silence — The RetailGiant Breach</h3>
+    <p class="scen-story">RetailGiant Co. had a fully deployed SIEM with alerts configured and log collection running across all systems. However, after 5 PM each day, no one monitored the alert queue. An attacker infiltrated the network in January and quietly exfiltrated customer credit card data in small batches nightly — staying just below the alert thresholds. When discovered in July, 2 million card numbers had been stolen. The SIEM logs showed the activity clearly from the first day. But no one had been watching.</p>
+    <ul class="scen-qs">
+      <li>Which log types would have shown the earliest evidence of the intrusion?</li>
+      <li>What configuration management failure contributed to this breach?</li>
+      <li>How should the organization have structured its log management lifecycle differently?</li>
+    </ul>
+    <button class="reveal-btn" onclick="revealAns('r2',this)">Show Answer</button>
+    <div class="reveal-ans" id="r2">
+      <strong>Earliest log evidence:</strong> Firewall logs would have shown unusual outbound traffic patterns to an external IP. IDS/IPS logs would have flagged anomalous data volumes. OS security logs would have shown the initial access event. All three should have surfaced in the SIEM as correlated alerts.
+      <strong>Configuration management failure:</strong> Alert thresholds were configured too high, allowing the attacker to stay below detection. The monitoring schedule was never configured as part of the operations baseline — monitoring during business hours only is a configuration gap that leaves the organization blind for 12+ hours daily.
+      <strong>Log lifecycle fix:</strong> The Analyze phase of the lifecycle was broken — logs were generated, transmitted, and stored, but not actively analyzed 24/7. The fix is either 24/7 SOC coverage or configuring automated response rules in the SIEM that trigger containment actions without waiting for a human analyst.
+    </div>
+  </div>
+
+  <div class="divider"></div>
+  <div class="sec-label">Knowledge Check — Section 1.2</div>
+
+  <div class="quiz-card">
+    <div class="quiz-q"><span class="qn">1</span>A system administrator makes an undocumented change to the SSH configuration on a production server. Three weeks later, an attacker exploits the changed configuration. Which discipline would have detected this change before the attack?</div>
+    <div class="options">
+      <label class="option"><input type="radio" name="q5" value="a"> Protocol analysis</label>
+      <label class="option"><input type="radio" name="q5" value="b"> Configuration management — it would have detected the deviation from the approved baseline</label>
+      <label class="option"><input type="radio" name="q5" value="c"> Asset classification</label>
+      <label class="option"><input type="radio" name="q5" value="d"> Log disposal</label>
+    </div>
+    <div class="qfb" id="fb5"></div>
+  </div>
+  <div class="quiz-card">
+    <div class="quiz-q"><span class="qn">2</span>An analyst uses Wireshark to capture traffic on the network and discovers that a workstation is sending large amounts of data to an unknown external IP at 3 AM. What type of tool is being used and what does this finding likely indicate?</div>
+    <div class="options">
+      <label class="option"><input type="radio" name="q6" value="a"> SIEM — it indicates a configuration drift event</label>
+      <label class="option"><input type="radio" name="q6" value="b"> Protocol analyzer — the traffic pattern is consistent with data exfiltration</label>
+      <label class="option"><input type="radio" name="q6" value="c"> Asset scanner — it indicates an unregistered device on the network</label>
+      <label class="option"><input type="radio" name="q6" value="d"> Vulnerability scanner — it indicates an unpatched vulnerability</label>
+    </div>
+    <div class="qfb" id="fb6"></div>
+  </div>
+  <div class="quiz-card">
+    <div class="quiz-q"><span class="qn">3</span>Which log type would show you that a user logged into the Windows operating system with elevated (administrator) privileges at 11:58 PM on a Saturday?</div>
+    <div class="options">
+      <label class="option"><input type="radio" name="q7" value="a"> Firewall logs</label>
+      <label class="option"><input type="radio" name="q7" value="b"> Application security logs</label>
+      <label class="option"><input type="radio" name="q7" value="c"> OS Security Logs</label>
+      <label class="option"><input type="radio" name="q7" value="d"> Protocol analyzer capture</label>
+    </div>
+    <div class="qfb" id="fb7"></div>
+  </div>
+  <button class="submit-btn" id="sq2" onclick="checkQuiz('S2',['b','b','c'],['q5','q6','q7'],['fb5','fb6','fb7'],this)">Submit Quiz</button>
+
+  <div class="btn-row">
+    <button class="btn btn-outline" onclick="goTo(1)">‹ Back</button>
+    <button class="btn btn-primary" onclick="goTo(3)">Next: Policies &amp; Standards ›</button>
+  </div>
+</section>
+
+<!-- ══════════ PAGE 3: POLICIES & STANDARDS ══════════ -->
+<section class="page" id="page3">
+  <div class="sec-label">Section 1.3</div>
+  <div class="sec-title">Security Policies, Regulations &amp; Standards</div>
+  <div class="sec-intro">Technology controls enforce what is written down. Without formal policies, even the best tools can be bypassed by unchecked human decisions. Policies, regulations, and standards create the legal, operational, and ethical framework that makes security enforceable.</div>
+
+  <!-- Business Policies -->
+  <div class="card card-blue">
+    <h3>Business Policies</h3>
+    <p>Business policies are the organization's own internally defined rules governing how employees and systems must behave. They translate organizational values and risk tolerance into enforceable requirements.</p>
+    <div class="two-col" style="margin-top:10px;">
+      <div>
+        <p><strong>Policy hierarchy:</strong></p>
+        <ul>
+          <li><strong>Policy</strong> — the high-level "what and why" (approved by leadership)</li>
+          <li><strong>Standard</strong> — the specific "how" (which technology or method)</li>
+          <li><strong>Procedure</strong> — step-by-step instructions for implementing the standard</li>
+          <li><strong>Guideline</strong> — recommended but not mandatory advice</li>
+        </ul>
+      </div>
+      <div class="analogy" style="margin-bottom:0;">
+        <div class="anl-head">🚦 Analogy</div>
+        <p><strong>Policy:</strong> "All vehicles must stop at intersections." <strong>Standard:</strong> "Use red-yellow-green traffic lights." <strong>Procedure:</strong> "Stop when red, proceed when green, prepare to stop on yellow." Without the policy, the standard and procedure have no authority.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Security Policy -->
+  <div class="two-col">
+    <div class="card card-teal">
+      <h3>Security Policy</h3>
+      <p>A security policy is the master document that defines the organization's overall approach to protecting its information assets. It establishes:</p>
+      <ul>
+        <li><strong>Scope</strong> — what systems and people it covers</li>
+        <li><strong>Roles and responsibilities</strong> — who is accountable for what</li>
+        <li><strong>Acceptable use</strong> — what employees can and cannot do with organizational systems</li>
+        <li><strong>Incident response obligations</strong> — what must happen when a breach occurs</li>
+        <li><strong>Enforcement</strong> — consequences for non-compliance</li>
+      </ul>
+      <p style="font-size:13.5px; color:#555; margin-top:8px;">Without a security policy, there is no documented basis for enforcing any security requirement — and no legal standing to take action against violators.</p>
+    </div>
+    <div class="card card-orange">
+      <h3>BYOD Policies</h3>
+      <p>Bring Your Own Device (BYOD) policies govern whether and how employees may use personal devices to access organizational systems. They must address:</p>
+      <ul>
+        <li><strong>Approved devices</strong> — which device types and OS versions are permitted</li>
+        <li><strong>Required security controls</strong> — MDM enrollment, encryption, screen lock, remote wipe capability</li>
+        <li><strong>Data access rules</strong> — which data classifications can be accessed from personal devices</li>
+        <li><strong>Network access</strong> — whether personal devices use the corporate network or a separate guest VLAN</li>
+        <li><strong>Privacy boundaries</strong> — what the organization can and cannot monitor on a personal device</li>
+      </ul>
+      <p style="font-size:13.5px; color:#555; margin-top:8px;">Without a BYOD policy, personal devices become an uncontrolled extension of the corporate network — with no visibility and no enforcement.</p>
+    </div>
+  </div>
+
+  <!-- Regulatory Compliance -->
+  <div class="card card-green">
+    <h3>Regulatory and Standards Compliance</h3>
+    <p>Beyond internal policies, organizations must comply with external legal frameworks based on their industry and the data they handle. Non-compliance carries financial penalties, legal liability, and reputational damage.</p>
+    <div class="mini-grid" style="grid-template-columns:repeat(auto-fit,minmax(155px,1fr)); margin-top:10px;">
+      <div class="mini-card" style="background:#e3f2fd; border-color:#90caf9;">
+        <div class="mc-title" style="color:#0d47a1;">HIPAA</div>
+        <div class="mc-body">Healthcare organizations. Protects patient health information (PHI). Violation fines: $100–$50,000 per incident.</div>
+      </div>
+      <div class="mini-card" style="background:#fce4ec; border-color:#f48fb1;">
+        <div class="mc-title" style="color:#880e4f;">PCI DSS</div>
+        <div class="mc-body">Any organization processing credit/debit cards. Protects cardholder data. Non-compliance can result in loss of payment processing rights.</div>
+      </div>
+      <div class="mini-card" style="background:#e8f5e9; border-color:#a5d6a7;">
+        <div class="mc-title" style="color:#1b5e20;">GDPR</div>
+        <div class="mc-body">Any organization handling EU residents' personal data — regardless of where the company is located. Fines up to 4% of global annual revenue.</div>
+      </div>
+      <div class="mini-card" style="background:#fff8e1; border-color:#ffe082;">
+        <div class="mc-title" style="color:#e65100;">NIST CSF</div>
+        <div class="mc-body">Widely adopted voluntary framework. Five functions: Identify, Protect, Detect, Respond, Recover. Often required by government contractors.</div>
+      </div>
+      <div class="mini-card" style="background:#ede7f6; border-color:#ce93d8;">
+        <div class="mc-title" style="color:#4a148c;">ISO 27001</div>
+        <div class="mc-body">International certifiable standard for information security management systems. Demonstrates security maturity to clients and partners.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- ACTIVITY -->
+  <div class="activity-box">
+    <div class="act-tag">🧪 Activity — Policy Gap Analysis</div>
+    <h3>Meridian Health: What Policies Are Missing?</h3>
+    <p>Meridian Health Systems currently has no written security policies. During your audit, you discover:</p>
+    <ul style="font-size:14.5px; color:#111; padding-left:18px; margin-bottom:12px;">
+      <li>Nurses use personal iPhones to access the patient scheduling app — no rules about this exist</li>
+      <li>A physician emailed a patient's full medical record to a colleague at another hospital — via personal Gmail</li>
+      <li>IT staff make system changes without approval or documentation</li>
+      <li>There is no defined process for what to do when a breach occurs</li>
+    </ul>
+    <p><strong>For each situation: name the policy that is missing and write one sentence describing what it must require.</strong></p>
+    <textarea placeholder="Situation 1 — Nurses using personal iPhones: Missing Policy: BYOD Policy — It must require that all personal devices used to access patient systems be enrolled in MDM, have encryption enabled, and use a separate network segment...&#10;Situation 2 — ..."></textarea>
+    <br><button class="save-btn" onclick="this.disabled=true;this.textContent='✓ Saved';this.style.background='#2e7d32';">Save My Answer</button>
+  </div>
+
+  <!-- SCENARIO -->
+  <div class="scenario-box">
+    <div class="scen-tag">⚠ Real-World Scenario</div>
+    <h3>The $2.5 Million HIPAA Fine</h3>
+    <p class="scen-story">A regional medical center needed to share patient records with a clinical research partner. A staff member simply attached the records to a standard Gmail message — because no policy said otherwise and this was common practice in the office. The email was intercepted in transit. The investigation found the organization had no data handling policy, no training program, and no documented incident response plan. The HHS Office for Civil Rights fined them $2.5 million and imposed a two-year corrective action plan.</p>
+    <ul class="scen-qs">
+      <li>Which regulation was violated — and what specific requirement did the staff member fail to meet?</li>
+      <li>Was this primarily a technology failure or a policy failure — and why does the distinction matter?</li>
+      <li>Name three policies that should have been in place. For each, write one sentence on what it must require.</li>
+    </ul>
+    <button class="reveal-btn" onclick="revealAns('r3',this)">Show Answer</button>
+    <div class="reveal-ans" id="r3">
+      <strong>Regulation violated:</strong> HIPAA Security Rule — which requires that Protected Health Information (PHI) be encrypted when transmitted electronically outside a secure internal system. Sending PHI via unencrypted personal Gmail is a direct violation.
+      <strong>Technology or policy failure?</strong> Primarily a policy failure — the technology to encrypt email exists and is inexpensive. The failure was the absence of a written data handling policy that classified PHI as Restricted and required encryption for any external transmission. Without a policy, employees cannot know they are doing something wrong.
+      <strong>Three policies needed:</strong> (1) Data Classification Policy — must require that all PHI is labeled Restricted and that any external transmission uses encrypted, organization-approved channels. (2) Acceptable Use Policy — must explicitly prohibit using personal email accounts for organizational data of any sensitivity level. (3) Incident Response Policy — must define who to notify, within what timeframe, and what documentation is required when a breach is suspected or confirmed.
+    </div>
+  </div>
+
+  <div class="divider"></div>
+  <div class="sec-label">Knowledge Check — Section 1.3</div>
+
+  <div class="quiz-card">
+    <div class="quiz-q"><span class="qn">1</span>A hospital's security policy states: "All PHI must be protected during transmission." The IT standard says: "TLS 1.3 is required for all external data transfers." IT then writes step-by-step server configuration instructions. What are these instructions called in the policy hierarchy?</div>
+    <div class="options">
+      <label class="option"><input type="radio" name="q8" value="a"> A regulation</label>
+      <label class="option"><input type="radio" name="q8" value="b"> A guideline</label>
+      <label class="option"><input type="radio" name="q8" value="c"> A procedure</label>
+      <label class="option"><input type="radio" name="q8" value="d"> A standard</label>
+    </div>
+    <div class="qfb" id="fb8"></div>
+  </div>
+  <div class="quiz-card">
+    <div class="quiz-q"><span class="qn">2</span>A U.S.-based healthcare company that also serves patients in Germany must comply with which combination of regulations?</div>
+    <div class="options">
+      <label class="option"><input type="radio" name="q9" value="a"> PCI DSS only — because they process payments</label>
+      <label class="option"><input type="radio" name="q9" value="b"> HIPAA and GDPR — HIPAA for patient health data and GDPR because they hold personal data of EU residents</label>
+      <label class="option"><input type="radio" name="q9" value="c"> ISO 27001 only — because it is an international standard</label>
+      <label class="option"><input type="radio" name="q9" value="d"> NIST CSF only — because it covers all industries</label>
+    </div>
+    <div class="qfb" id="fb9"></div>
+  </div>
+  <div class="quiz-card">
+    <div class="quiz-q"><span class="qn">3</span>An employee uses a personal Android phone to access company email. IT has no control over the device, no visibility into what apps are installed, and no ability to remotely wipe it if lost. Which policy gap does this represent?</div>
+    <div class="options">
+      <label class="option"><input type="radio" name="q10" value="a"> Missing Incident Response Policy</label>
+      <label class="option"><input type="radio" name="q10" value="b"> Missing BYOD Policy</label>
+      <label class="option"><input type="radio" name="q10" value="c"> Missing Data Classification Policy</label>
+      <label class="option"><input type="radio" name="q10" value="d"> Missing Configuration Management Policy</label>
+    </div>
+    <div class="qfb" id="fb10"></div>
+  </div>
+  <button class="submit-btn" id="sq3" onclick="checkQuiz('S3',['c','b','b'],['q8','q9','q10'],['fb8','fb9','fb10'],this)">Submit Quiz</button>
+
+  <div class="btn-row">
+    <button class="btn btn-outline" onclick="goTo(2)">‹ Back</button>
+    <button class="btn btn-primary" onclick="goTo(4)">Capstone Challenge ›</button>
+  </div>
+</section>
+
+<!-- ══════════ PAGE 4: CAPSTONE ══════════ -->
+<section class="page" id="page4">
+  <div class="capstone-hero">
+    <div class="mod-tag" style="margin-bottom:10px;">Capstone Challenge</div>
+    <h2>Meridian Health Systems — Full Security Review</h2>
+    <p>Apply every concept from Module 1. This is your complete security posture assessment. After submitting, expected answers will appear below each task.</p>
+  </div>
+
+  <div class="card card-orange" style="margin-bottom:18px;">
+    <h3>The Organization</h3>
+    <div class="two-col" style="margin-bottom:0;">
+      <ul>
+        <li>600 employees across 3 hospitals in Massachusetts</li>
+        <li>140 remote workers (telehealth physicians, admin staff)</li>
+        <li>Patient records on AWS cloud EHR system</li>
+        <li>Online patient payment portal</li>
+      </ul>
+      <ul>
+        <li>No written security policies</li>
+        <li>No formal asset inventory</li>
+        <li>Logs are collected but reviewed only during business hours</li>
+        <li>Personal devices used to access patient systems without formal rules</li>
+      </ul>
+    </div>
+    <p style="margin-top:8px;"><strong>Your mandate:</strong> Produce a complete Module 1 security review covering assets, defense strategy, operations, and policy requirements.</p>
+  </div>
+
+  <div class="cap-task">
+    <h3><div class="tsk-n">1</div> Asset Identification and Classification</h3>
+    <p>List 6 assets at Meridian. For each: assign a classification level (Public / Internal / Confidential / Restricted), identify one vulnerability, and identify one threat.</p>
+    <textarea placeholder="Asset 1: AWS EHR database | Classification: Restricted | Vulnerability: Misconfigured access controls | Threat: External attacker exploiting weak credentials&#10;Asset 2: ..."></textarea>
+    <div class="exp-panel" id="exp1">
+      <div class="exp-hdr">Expected Answer — Asset Identification</div>
+      <div class="exp-body">
+        <ul>
+          <li><strong>AWS EHR database</strong> — Restricted | Vulnerability: over-privileged IAM roles | Threat: cloud account compromise leading to mass PHI exfiltration</li>
+          <li><strong>Remote worker laptops</strong> — Confidential | Vulnerability: unpatched OS or no disk encryption | Threat: device theft exposing organizational credentials</li>
+          <li><strong>Patient payment portal</strong> — Restricted | Vulnerability: outdated web application framework | Threat: SQL injection attack extracting cardholder data</li>
+          <li><strong>Personal iPhones (nurses)</strong> — Confidential | Vulnerability: no MDM, unknown app inventory | Threat: malicious app harvesting credentials from scheduling app</li>
+          <li><strong>Network-connected MRI machines</strong> — Restricted | Vulnerability: legacy OS with no patch support | Threat: ransomware propagating from clinical network</li>
+          <li><strong>HR payroll files (local laptop)</strong> — Restricted | Vulnerability: no backup, single point of failure | Threat: ransomware encrypting the only copy</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="cap-task">
+    <h3><div class="tsk-n">2</div> Defense-in-Depth Design</h3>
+    <p>Design a Defense-in-Depth strategy for Meridian using the Security Artichoke model (not the classic onion). Identify which of the 5 strategies (Layering, Limiting, Diversity, Obscurity, Simplicity) applies to each of your proposed controls.</p>
+    <textarea placeholder="Because Meridian has 140 remote workers and cloud systems, the Artichoke model applies — every user and service is an exposed leaf.&#10;&#10;Control 1: MFA for all EHR access — Strategy: Limiting (only verified identities can access patient data)&#10;Control 2: ..."></textarea>
+    <div class="exp-panel" id="exp2">
+      <div class="exp-hdr">Expected Answer — Defense-in-Depth</div>
+      <div class="exp-body">
+        <strong>Why the Artichoke model applies:</strong> Meridian has no clean perimeter — 140 remote workers, cloud-hosted EHR, and personal device access mean every user and endpoint is an individually exposed leaf. The classic onion assumes a protected interior; Meridian has no such interior.
+        <ul>
+          <li>MFA for all remote and EHR access — <strong>Limiting</strong>: restricts access to verified identities only</li>
+          <li>Network segmentation: clinical, admin, guest, and IoT VLANs separated — <strong>Limiting</strong>: a breach in one segment cannot reach others</li>
+          <li>Three different vendors for firewall, IDS, and endpoint protection — <strong>Diversity</strong>: a flaw in one product does not compromise all layers</li>
+          <li>Remove publicly visible system version information from web servers — <strong>Obscurity</strong>: attackers cannot target specific known vulnerabilities</li>
+          <li>Standardized laptop builds with documented baseline configuration — <strong>Simplicity</strong>: consistent, auditable, maintainable</li>
+          <li>Layered controls on the AWS EHR: IAM + encryption + WAF + logging + backup — <strong>Layering</strong>: no single failure exposes patient data</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="cap-task">
+    <h3><div class="tsk-n">3</div> Operations Management Plan</h3>
+    <p>Describe how Meridian should manage configuration, logs, and protocol analysis. What should be monitored, how, and by whom?</p>
+    <textarea placeholder="Configuration Management: Meridian should establish a documented baseline for every system type. Any deviation must trigger an alert...&#10;Log Management: ...&#10;Protocol Analysis: ..."></textarea>
+    <div class="exp-panel" id="exp3">
+      <div class="exp-hdr">Expected Answer — Operations Management</div>
+      <div class="exp-body">
+        <strong>Configuration Management:</strong> Establish documented baselines for all system types (Windows workstations, AWS instances, network devices). Use a configuration management tool (e.g., Ansible, Microsoft Endpoint Manager) to detect drift. All changes require an approved change request before implementation. Network diagrams, IP schemas, and application configurations must be kept current and version-controlled.
+        <strong>Log Management:</strong> Centralize logs from all systems — OS security logs, firewall logs, IDS logs, EHR application logs, AWS CloudTrail — into a SIEM. Configure correlation rules for: after-hours logins, large outbound transfers, repeated failed authentications, privilege escalation events. Retain logs for minimum 12 months (HIPAA requires 6 years for some records). Review logs 24/7 — either via staffed SOC or MSSP contract.
+        <strong>Protocol Analysis:</strong> Deploy Zeek at network egress points to passively capture and baseline traffic patterns. Use Wireshark for targeted investigations when anomalies are detected. Flag: unusual transfer volumes, unencrypted traffic on clinical networks, connections to unknown external IPs.
+      </div>
+    </div>
+  </div>
+
+  <div class="cap-task">
+    <h3><div class="tsk-n">4</div> Policy and Compliance Requirements</h3>
+    <p>What regulations must Meridian comply with? List the 4 most urgent internal policies they must create. For each policy, write one sentence on what it must require for Meridian specifically.</p>
+    <textarea placeholder="Regulations: HIPAA (patient health data) + PCI DSS (payment portal) + GDPR (if any EU patients)&#10;&#10;Policy 1 — Data Classification: Must require that all PHI is labeled Restricted and that any external transmission uses encrypted, organization-approved channels only...&#10;Policy 2 — ..."></textarea>
+    <div class="exp-panel" id="exp4">
+      <div class="exp-hdr">Expected Answer — Policies and Compliance</div>
+      <div class="exp-body">
+        <strong>Regulations Meridian must comply with:</strong>
+        <ul>
+          <li><strong>HIPAA</strong> — patient health records (EHR) and all PHI. Non-compliance fines up to $50,000 per violation.</li>
+          <li><strong>PCI DSS</strong> — online patient payment portal processes cardholder data.</li>
+          <li><strong>GDPR</strong> — if any patients are EU residents (increasingly common with telehealth).</li>
+          <li><strong>Massachusetts Data Privacy Law (201 CMR 17.00)</strong> — covers personal information of Massachusetts residents.</li>
+        </ul>
+        <strong>4 most urgent internal policies:</strong>
+        <ul>
+          <li><strong>Data Classification Policy</strong> — must define PHI as Restricted, require AES-256 encryption for storage and TLS 1.3 for transmission, and prohibit use of personal email or cloud storage for any PHI.</li>
+          <li><strong>BYOD Policy</strong> — must require MDM enrollment for all personal devices accessing hospital systems, full-disk encryption, remote wipe capability, and isolation of personal devices on a separate network segment from clinical systems.</li>
+          <li><strong>Incident Response Policy</strong> — must define a 24/7 contact chain, require breach notification to HHS within 60 days (HIPAA), and mandate forensic preservation of logs before remediation begins.</li>
+          <li><strong>Acceptable Use Policy</strong> — must explicitly prohibit use of personal email accounts for patient data, require that all external data sharing use the organization's secure file transfer system, and define consequences for violations.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div style="text-align:center; margin-top:20px;">
+    <button class="btn btn-success" style="font-size:15px; padding:13px 30px;" id="capBtn" onclick="submitCap(this)">Submit My Defense Review ›</button>
+  </div>
+
+  <div class="btn-row">
+    <button class="btn btn-outline" onclick="goTo(3)">‹ Back</button>
+    <button class="btn btn-primary" onclick="goTo(5)">View My Results ›</button>
+  </div>
+</section>
+
+<!-- ══════════ PAGE 5: RESULTS ══════════ -->
+<section class="page" id="page5">
+  <div class="sec-label">Module Complete</div>
+  <div class="sec-title">Your Results</div>
+
+  <div class="score-block">
+    <div class="score-num" id="finalScore">—</div>
+    <div class="score-sub">out of 10 quiz questions correct</div>
+    <div class="score-bar-wrap"><div class="score-bar-fill" id="scoreBar" style="width:0%"></div></div>
+    <div class="score-msg" id="scoreMsg">Complete the quizzes in each section to see your score.</div>
+  </div>
+
+  <div class="two-col">
+    <div class="card">
+      <h3>Score by Section</h3>
+      <div class="sec-score-row"><span>1.1 Defense-in-Depth (4 questions)</span><span class="ssval" id="rS1">—</span></div>
+      <div class="sec-score-row"><span>1.2 Cyber Operations Mgmt (3 questions)</span><span class="ssval" id="rS2">—</span></div>
+      <div class="sec-score-row"><span>1.3 Policies &amp; Standards (3 questions)</span><span class="ssval" id="rS3">—</span></div>
+      <div class="sec-score-row"><span>Capstone Challenge</span><span class="ssval" id="rCAP">—</span></div>
+    </div>
+    <div class="card card-green">
+      <h3>Topics Covered</h3>
+      <div class="chk-row" id="cr1"><div class="chk-c">1</div><span>Defense-in-Depth: Assets, Vulnerabilities, Threats, Lifecycle</span></div>
+      <div class="chk-row" id="cr2"><div class="chk-c">2</div><span>Security Onion, Security Artichoke, 5 Strategies</span></div>
+      <div class="chk-row" id="cr3"><div class="chk-c">3</div><span>Configuration Management, Log Files, Protocol Analyzers</span></div>
+      <div class="chk-row" id="cr4"><div class="chk-c">4</div><span>Business Policies, Security Policy, BYOD, Regulatory Compliance</span></div>
+      <div class="chk-row" id="cr5"><div class="chk-c">5</div><span>Capstone — Meridian Health Systems Full Review</span></div>
+    </div>
+  </div>
+
+  <div class="card card-blue">
+    <h3>Module 1 Core Takeaways</h3>
+    <ul>
+      <li style="margin-bottom:7px;"><strong>Start with assets.</strong> You cannot defend what you do not know you have. Identification, classification, standardization, and lifecycle management are the foundation of every security decision.</li>
+      <li style="margin-bottom:7px;"><strong>No single control is enough.</strong> Defense-in-Depth — whether Onion or Artichoke — works because layers back each other up. If one fails, others remain.</li>
+      <li style="margin-bottom:7px;"><strong>Operations never sleep.</strong> Logs and configuration drift happen 24/7. A SIEM that no one watches and a configuration that no one audits are security theater — not security.</li>
+      <li><strong>Policies create accountability.</strong> Technology enforces what is written down. Without policies, even perfect tools can be bypassed by a single employee's uninformed decision.</li>
+    </ul>
+  </div>
+
+  <div class="btn-row">
+    <button class="btn btn-outline" onclick="goTo(4)">‹ Back to Capstone</button>
+    <button class="btn btn-primary" onclick="goTo(0)">↺ Restart Module</button>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <strong>Per Scholas Greater Boston — Cybersecurity Program — Cohort 2026-BOS-02</strong><br>
+  Network Defense · Module 1: Understanding Defense<br>
+  <strong>Dr. Solomon Seifu (Lead Instructor)</strong> &nbsp;|&nbsp; <strong>Naly Rosario</strong>
+</footer>
+
+<script>
+const scores={S1:0,S2:0,S3:0};
+const done={S1:false,S2:false,S3:false,CAP:false};
+
+function goTo(n){
+  document.querySelectorAll('.page').forEach((p,i)=>p.classList.toggle('active',i===n));
+  document.querySelectorAll('.tab-btn').forEach((t,i)=>t.classList.toggle('active',i===n));
+  if(n===5)renderResults();
+  updateProg();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function updateProg(){
+  const pts=(done.S1?1:0)+(done.S2?1:0)+(done.S3?1:0)+(done.CAP?1:0);
+  const pct=Math.round((pts/4)*100);
+  document.getElementById('progFill').style.width=pct+'%';
+  document.getElementById('progPct').textContent=pct+'%';
+  if(done.S1){markTab('tab1');markCR('cr1');markCR('cr2');}
+  if(done.S2){markTab('tab2');markCR('cr3');}
+  if(done.S3){markTab('tab3');markCR('cr4');}
+  if(done.CAP){markTab('tab4');markCR('cr5');}
+}
+function markTab(id){const t=document.getElementById(id);if(t)t.classList.add('done');}
+function markCR(id){const r=document.getElementById(id);if(r){const c=r.querySelector('.chk-c');if(c){c.classList.add('done');c.textContent='✓';}}}
+
+const expl={
+  fb1:{good:'✓ Correct. Limiting restricts what each user and device can access. A BYOD policy that controls personal device access — requiring MDM enrollment, encryption, and network isolation — is a direct application of the Limiting strategy.',bad:'✗ Not quite. The risk here is about who and what can access hospital systems from an uncontrolled device. That is the Limiting strategy — restricting access to only what is authorized under defined conditions.'},
+  fb2:{good:'✓ Correct. Disposal is the lifecycle stage that requires secure data wiping or physical drive destruction before any asset leaves the organization. Sending drives to recycling without wiping them leaves all stored data fully recoverable.',bad:'✗ Not quite. The stage that failed is Disposal — every asset leaving the organization must have its data securely wiped or physically destroyed first. Without this, all data on the drive remains recoverable by anyone who has the physical device.'},
+  fb3:{good:'✓ Correct. Using multiple vendors across different security layers is the Diversity strategy — ensuring that a vulnerability in one vendor\'s product does not compromise every layer simultaneously.',bad:'✗ Not quite. Using multiple different vendors for different security tools is the Diversity strategy — it ensures that no single vendor flaw can undermine every layer of defense at once.'},
+  fb4:{good:'✓ Correct. The Security Artichoke represents modern borderless environments — where remote workers, cloud services, and personal devices mean there is no clean perimeter. Every user and service is an individually exposed leaf requiring its own protection.',bad:'✗ Not quite. With 40% remote workers, cloud-hosted applications, and personal devices, there is no clear inside vs. outside — no traditional perimeter. The Artichoke model captures this reality: every exposed leaf (user, device, cloud service) must be protected individually.'},
+  fb5:{good:'✓ Correct. Configuration management maintains a documented baseline for every system and detects any deviation from that baseline. An undocumented SSH configuration change would have been flagged immediately.',bad:'✗ Not quite. Configuration management is specifically designed to detect and alert on any change to a system\'s established baseline — including undocumented changes to SSH settings. Protocol analysis captures traffic, not configuration states.'},
+  fb6:{good:'✓ Correct. Wireshark is a protocol analyzer (packet sniffer). A workstation sending large volumes of data to an unknown external IP at 3 AM is a classic data exfiltration pattern.',bad:'✗ Not quite. Wireshark is a protocol analyzer — it captures raw network traffic. Large outbound data transfers to an unknown external IP at 3 AM is a textbook data exfiltration pattern, not a configuration or vulnerability event.'},
+  fb7:{good:'✓ Correct. OS Security Logs record authentication events including login times, accounts used, and privilege levels — making them the correct source for identifying after-hours administrator logins.',bad:'✗ Not quite. OS Security Logs specifically capture authentication events — who logged in, when, with what account, and at what privilege level. This is exactly the type of event recorded in Windows Security Event Logs.'},
+  fb8:{good:'✓ Correct. The policy hierarchy is: Policy (what/why) → Standard (which method) → Procedure (step-by-step implementation). The IT team\'s server configuration instructions are a procedure.',bad:'✗ Not quite. The hierarchy is Policy → Standard → Procedure. The policy sets the goal, the standard specifies TLS 1.3, and the step-by-step configuration instructions are a procedure — the implementation-level document.'},
+  fb9:{good:'✓ Correct. HIPAA applies because the organization handles patient health information. GDPR applies because they hold personal data of EU residents — GDPR follows the data subject\'s location, not the company\'s headquarters.',bad:'✗ Not quite. HIPAA applies for all patient health data (regardless of patient nationality), and GDPR applies because they hold personal data of EU residents. GDPR is not limited to EU-based companies — it applies to any organization holding EU residents\' personal data.'},
+  fb10:{good:'✓ Correct. A BYOD policy specifically governs whether and how personal devices may be used to access organizational systems — including requirements for MDM enrollment, encryption, remote wipe, and network access controls.',bad:'✗ Not quite. This situation is about an employee using a personal device to access company systems without IT having any visibility or control. That is precisely what a BYOD policy addresses.'}
+};
+
+function checkQuiz(key,correct,names,fbIds,btn){
+  if(done[key])return;
+  let score=0;
+  correct.forEach((ans,i)=>{
+    const name=names[i],fbId=fbIds[i];
+    const sel=document.querySelector('input[name="'+name+'"]:checked');
+    const fb=document.getElementById(fbId);
+    document.querySelectorAll('input[name="'+name+'"]').forEach(r=>{
+      r.disabled=true;
+      const lbl=r.closest('.option');
+      if(r.value===ans)lbl.classList.add('correct');
+    });
+    if(sel){
+      if(sel.value===ans){score++;fb.className='qfb show good';fb.textContent=expl[fbId].good;}
+      else{sel.closest('.option').classList.add('wrong');fb.className='qfb show bad';fb.textContent=expl[fbId].bad;}
+    }else{fb.className='qfb show bad';fb.textContent='✗ No answer selected. '+expl[fbId].bad.replace('✗ Not quite. ','');}
+  });
+  scores[key]=score;done[key]=true;
+  btn.disabled=true;btn.textContent='Submitted — '+score+'/'+correct.length+' correct';
+  updateProg();
+}
+
+function revealAns(id,btn){
+  const el=document.getElementById(id);
+  const show=el.classList.toggle('show');
+  btn.textContent=show?'Hide Answer':'Show Answer';
+}
+
+function submitCap(btn){
+  done.CAP=true;
+  btn.disabled=true;btn.textContent='✓ Review Submitted!';btn.style.background='#2e7d32';
+  ['exp1','exp2','exp3','exp4'].forEach(id=>{
+    const el=document.getElementById(id);if(el)el.classList.add('show');
+  });
+  updateProg();
+  setTimeout(()=>{document.getElementById('exp1').scrollIntoView({behavior:'smooth',block:'start'});},300);
+}
+
+function renderResults(){
+  const total=scores.S1+scores.S2+scores.S3;
+  const any=done.S1||done.S2||done.S3;
+
+  const setSS=(id,key,max)=>{
+    const el=document.getElementById(id);
+    if(!done[key]){el.textContent='Not attempted';el.className='ssval pend';return;}
+    const s=scores[key];
+    el.textContent=s+'/'+max;
+    el.className='ssval '+(s===max?'full':s>0?'partial':'zero');
+  };
+  setSS('rS1','S1',4);setSS('rS2','S2',3);setSS('rS3','S3',3);
+  const capEl=document.getElementById('rCAP');
+  if(done.CAP){capEl.textContent='Submitted ✓';capEl.className='ssval full';}
+  else{capEl.textContent='Not submitted';capEl.className='ssval pend';}
+
+  if(!any){document.getElementById('finalScore').textContent='—';return;}
+  document.getElementById('finalScore').textContent=total;
+  const pct=Math.round((total/10)*100);
+  document.getElementById('scoreBar').style.width=pct+'%';
+  let msg='';
+  if(pct>=90) msg='Outstanding. You have a strong command of all Module 1 concepts.';
+  else if(pct>=70) msg='Good work. Review the explanations for any missed questions before Module 2.';
+  else if(pct>=50) msg='Keep going — revisit the scenarios in each section to strengthen your understanding.';
+  else msg='Go back through each section carefully. The concepts here are the foundation for every module that follows.';
+  document.getElementById('scoreMsg').textContent=msg;
+}
+</script>
+</body>
+</html>

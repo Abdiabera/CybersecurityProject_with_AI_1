@@ -1,0 +1,28 @@
+conf t
+! Create the Zones
+zone security IN-ZONE
+zone security OUT-ZONE
+
+! Define the Class (What to look for)
+class-map type inspect match-any IN-TO-OUT-CLASS
+ match protocol http
+ match protocol https
+ match protocol dns
+ match protocol icmp
+
+! Define the Policy (The Inspect Action)
+policy-map type inspect IN-TO-OUT-POLICY
+ class type inspect IN-TO-OUT-CLASS
+  inspect
+
+! Define the Zone Pair
+zone-pair security IN-OUT-PAIR source IN-ZONE destination OUT-ZONE
+ service-policy type inspect IN-TO-OUT-POLICY
+
+! Assign the Interfaces from your table
+interface GigabitEthernet0/1
+ zone-member security IN-ZONE
+ 
+interface Serial0/0/1
+ zone-member security OUT-ZONE
+end
